@@ -1,51 +1,39 @@
-// Mobile menu toggle
-document.addEventListener("DOMContentLoaded", function () {
-  var btn = document.querySelector(".menu-btn");
-  var nav = document.getElementById("site-nav");
-  if (btn && nav) {
-    btn.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+// The Watchers - quiz and copy button
+
+let score = 0;
+let answered = 0;
+
+// runs when someone clicks a quiz answer
+function checkAnswer(button, isRight) {
+  let question = button.parentElement;
+  let buttons = question.querySelectorAll("button");
+
+  // stop people from answering twice
+  for (let i = 0; i < buttons.length; i++) {
+    buttons[i].disabled = true;
   }
 
-  // Copy the sample email on the Take Action page
-  var copyBtn = document.getElementById("copy-letter");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      var text = document.getElementById("letter").innerText;
-      var done = document.getElementById("copied");
-      navigator.clipboard.writeText(text).then(function () {
-        done.textContent = "Copied. Paste it into an email and add your name.";
-      }, function () {
-        done.textContent = "Couldn't copy automatically. Select the text and copy it.";
-      });
-    });
+  if (isRight) {
+    button.classList.add("right");
+    score = score + 1;
+  } else {
+    button.classList.add("wrong");
   }
-});
 
-// "Are you being watched?" quiz
-document.addEventListener("DOMContentLoaded", function () {
-  var qs = document.querySelectorAll(".q");
-  if (!qs.length) return;
-  var answered = 0, right = 0;
-  qs.forEach(function (q) {
-    var correct = parseInt(q.getAttribute("data-answer"), 10);
-    var btns = q.querySelectorAll(".opts button");
-    btns.forEach(function (b, i) {
-      b.addEventListener("click", function () {
-        btns.forEach(function (x) { x.disabled = true; });
-        btns[correct].classList.add("right");
-        var verdict = q.querySelector(".verdict");
-        if (i === correct) { right++; verdict.textContent = "You got it!"; }
-        else { b.classList.add("wrong"); verdict.textContent = "Not quite."; }
-        q.querySelector(".reveal").classList.add("show");
-        answered++;
-        if (answered === qs.length) {
-          document.getElementById("score").textContent = right + "/" + qs.length;
-          document.getElementById("score-box").classList.add("show");
-        }
-      });
-    });
-  });
-});
+  // show the fact under the question
+  question.querySelector(".answer").style.display = "block";
+
+  // show the score after all 5 questions
+  answered = answered + 1;
+  if (answered == 5) {
+    document.getElementById("score").textContent = score + "/5";
+    document.getElementById("score-box").style.display = "block";
+  }
+}
+
+// copies the sample email on the Take Action page
+function copyEmail() {
+  let text = document.getElementById("email").innerText;
+  navigator.clipboard.writeText(text);
+  document.getElementById("copy-message").textContent = "Copied! Paste it into an email and add your name.";
+}
